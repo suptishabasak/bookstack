@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: bookstack
+      POSTGRES_PASSWORD: bookstack # local development only
+      POSTGRES_DB: bookstack
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bookstack"]
+      interval: 3s
+      retries: 10
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://bookstack:bookstack@db:5432/bookstack
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+volumes:
+  pgdata:
